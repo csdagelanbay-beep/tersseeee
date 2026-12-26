@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nenek Gayung — Buku Digital</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000000;
+      color: #f0f0f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .book-wrapper {
+      width: 100%;
+      max-width: 440px;
+      background: #0b0b0b;
+      border: 1px solid #2a0a0a;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.18);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #110202;
+      border-bottom: 1px solid #3a0000;
+      font-size: 0.85rem;
+      color: #ff4d4d;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .scene-image {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 55vh;
+      object-fit: cover;
+      background: #050505;
+      display: block;
+      border-bottom: 1px solid #2a0000;
+    }
+
+    .cover-box {
+      width: 100%;
+      min-height: 52vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 36px 24px;
+      background: radial-gradient(circle at top, #2b0000 0%, #000000 75%);
+      border-bottom: 1px solid #2a0000;
+    }
+
+    .cover-box h1 {
+      font-size: 2.2rem;
+      color: #ff0000;
+      text-shadow: 0 0 18px rgba(255, 0, 0, 0.55);
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+    }
+
+    .cover-box p {
+      color: #b5b5b5;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .story-content {
+      padding: 18px 20px 22px;
+      min-height: 150px;
+    }
+
+    .story-title {
+      font-size: 1.05rem;
+      color: #ff3333;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .story-text {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #e0e0e0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      padding: 14px 16px;
+      background: #080808;
+      border-top: 1px solid #220000;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ff0000;
+      background: #1a0000;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #ff0000;
+      color: #000000;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      border-color: #444;
+      background: #111;
+      cursor: not-allowed;
+    }
+
+    .progress-bar {
+      height: 3px;
+      background: #1a1a1a;
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #ff0000;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- Isi src dengan nama/link MP3 kamu kalau mau pakai lagu sendiri -->
+  <audio id="bgMusicFile" src="ssstik.io_1798243316129.mp3" loop preload="auto"></audio>
+
+  <div class="book-wrapper">
+    <div class="page-header">
+      <span id="pageLabel">Sampul</span>
+      <span id="pageCounter">1 / 9</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div id="mediaContainer"></div>
+
+    <div class="story-content" id="storyBox">
+      <div class="story-title" id="storyTitle"></div>
+      <p class="story-text" id="storyText"></p>
+    </div>
+
+    <div class="controls">
+      <button id="prevBtn" onclick="changePage(-1)">◀ Sebelumnya</button>
+      <button id="nextBtn" onclick="changePage(1)">Selanjutnya ▶</button>
+    </div>
+  </div>
+
+  <script>
+    const pages = [
+      {
+        label: "Sampul",
+        isCover: true,
+        title: "NENEK GAYUNG",
+        text: "Jangan pernah menyisakan air di bak mandi, dan jangan pernah menjawab kalau ada yang memanggil dari balik pintu kamar mandi."
+      },
+      {
+        label: "Scene 1",
+        img: "https://i.imageupload.app/c5490cc5090ff6029407.webp",
+        title: "Lorong Belakang Rumah",
+        text: "Dina baru pulang lembur sekitar jam sebelas malam. Ia berjalan menyusuri lorong sempit menuju kamar mandi belakang yang lampunya redup dan berkedip."
+      },
+      {
+        label: "Scene 2",
+        img: "scene2.jpg",
+        title: "Suara dari Balik Pintu",
+        text: "Belum sempat ia menyalakan keran, terdengar suara 'byur... byur...' samar dari dalam bak. Air dingin mulai merembes tipis di celah bawah pintu."
+      },
+      {
+        label: "Scene 3",
+        img: "scene3.jpg",
+        title: "Di Balik Tirai Plastik",
+        text: "Dina mengintip ke balik tirai plastik kusam. Di sudut bak, seorang nenek berambut putih kusut berjongkok sambil memegang gayung plastik merah."
+      },
+      {
+        label: "Scene 4",
+        img: "scene4.jpg",
+        title: "Teror yang Mendekat",
+        text: "Dina mundur menabrak dinding ubin basah. Jantungnya berdegup kencang saat mengingat cerita tetangga tentang sosok yang tenggelam di sumur tua bawah kamar mandi itu."
+      },
+      {
+        label: "Scene 5",
+        img: "scene5.jpg",
+        title: "Bisikan Dingin",
+        text: "\"Nak... airnya dingin...\" suara serak itu berbisik tepat di telinga Dina, diiringi uap dingin yang mengepul di sekitar lehernya."
+      },
+      {
+        label: "Scene 6",
+        img: "scene6.jpg",
+        title: "Gayung yang Berputar",
+        text: "Saat Dina memberanikan diri menoleh ke bak, nenek itu sudah menghilang. Hanya gayung merah yang mengambang, berputar pelan melawan arah jarum jam."
+      },
+      {
+        label: "Scene 7",
+        img: "scene7.jpg",
+        title: "Jejak Kaki Basah",
+        text: "Dari celah bawah pintu, air keruh merembes masuk—dingin, berbau lumut, dan perlahan membentuk jejak kaki basah yang berhenti tepat di depan Dina."
+      },
+      {
+        label: "Scene 8",
+        img: "scene8.jpg",
+        title: "Pantulan di Cermin Retak",
+        text: "Di kaca kecil yang retak di atas wastafel, pantulan Dina tidak lagi sendirian. Di belakangnya, Nenek Gayung menyeringai lebar, mengangkat gayung itu tinggi-tinggi..."
+      }
+    ];
+
+    let currentPage = 0;
+
+    // --- MUSIK OTOMATIS (MP3 + FALLBACK WEB AUDIO) ---
+    let audioCtx = null;
+    let masterGain = null;
+    let isSoundOn = false;
+    let droneStarted = false;
+    let mp3Unavailable = false;
+
+    const mp3El = document.getElementById("bgMusicFile");
+    mp3El.addEventListener("error", () => {
+      mp3Unavailable = true;
+    });
+
+    function startSynthDrone() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.28;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (!droneStarted) {
+        droneStarted = true;
+        const freqs = [55, 58.27, 110];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          const filter = audioCtx.createBiquadFilter();
+
+          osc.type = idx === 2 ? "triangle" : "sawtooth";
+          osc.frequency.value = f;
+
+          filter.type = "lowpass";
+          filter.frequency.value = idx === 2 ? 320 : 180;
+          oscGain.gain.value = idx === 2 ? 0.08 : 0.14;
+
+          osc.connect(filter);
+          filter.connect(oscGain);
+          oscGain.connect(masterGain);
+          osc.start();
+        });
+      }
+      masterGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.2);
+      isSoundOn = true;
+    }
+
+    async function autoPlayMusic() {
+      if (!mp3Unavailable && mp3El.getAttribute("src")) {
+        try {
+          mp3El.volume = 0.55;
+          await mp3El.play();
+          isSoundOn = true;
+          return;
+        } catch {
+          // Fallback ke synth horor bawaan
+        }
+      }
+
+      try {
+        startSynthDrone();
+      } catch {
+        // Menunggu interaksi pertama user
+      }
+    }
+
+    function playPageStinger() {
+      if (!audioCtx || !isSoundOn) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.6);
+
+      gain.gain.setValueAtTime(0.55, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.75);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      autoPlayMusic();
+    });
+
+    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (!isSoundOn) {
+          autoPlayMusic();
+        }
+      }, { passive: true });
+    });
+
+    // --- NAVIGASI HALAMAN ---
+    function renderPage() {
+      const p = pages[currentPage];
+      document.getElementById("pageLabel").textContent = p.label;
+      document.getElementById("pageCounter").textContent = `${currentPage + 1} / ${pages.length}`;
+      document.getElementById("progressFill").style.width = `${((currentPage + 1) / pages.length) * 100}%`;
+
+      const media = document.getElementById("mediaContainer");
+      const storyBox = document.getElementById("storyBox");
+
+      if (p.isCover) {
+        media.innerHTML = `
+          <div class="cover-box">
+            <h1>${p.title}</h1>
+            <p>${p.text}</p>
+          </div>`;
+        storyBox.style.display = "none";
+      } else {
+        media.innerHTML = `<img class="scene-image" src="${p.img}" alt="${p.label}" />`;
+        storyBox.style.display = "block";
+        document.getElementById("storyTitle").textContent = p.title;
+        document.getElementById("storyText").textContent = p.text;
+      }
+
+      document.getElementById("prevBtn").disabled = currentPage === 0;
+      document.getElementById("nextBtn").disabled = currentPage === pages.length - 1;
+    }
+
+    function changePage(step) {
+      if (!isSoundOn) {
+        autoPlayMusic();
+      }
+      const next = currentPage + step;
+      if (next >= 0 && next < pages.length) {
+        currentPage = next;
+        renderPage();
+        playPageStinger();
+      }
+    }
+
+    renderPage();
+  </script>
+</body>
+</html>
